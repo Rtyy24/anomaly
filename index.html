@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Торговый дом «Аномалия»</title>
+<style>
+:root { --bg: #090c0e; --card: #13191d; --brd: #232f36; --acc: #ff9800; --acc2: #ff5722; --grn: #00e676; --blu: #29b6f6; --txt: #f0f4f8; --mut: #8899a6; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+body { background: radial-gradient(circle at top, #132536 0%, #090c0e 75%); color: var(--txt); padding-bottom: 95px; min-height: 100vh; overflow-x: hidden; }
+
+/* Новогодняя гирлянда */
+.garland { text-align: center; font-size: 0.85rem; letter-spacing: 6px; padding: 5px 0; background: #0a0f14; border-bottom: 1px solid var(--brd); animation: glow 1.5s infinite alternate; position: sticky; top: 0; z-index: 35; }
+@keyframes glow { from { opacity: 0.7; text-shadow: 0 0 6px #ff5252; } to { opacity: 1; text-shadow: 0 0 12px #00e676, 0 0 18px #29b6f6; } }
+
+header { background: rgba(13,18,21,0.92); backdrop-filter: blur(10px); border-bottom: 2px solid #29b6f6; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 27px; z-index: 30; flex-wrap: wrap; gap: 6px; }
+.logo { font-weight: 800; font-size: 1.05rem; background: linear-gradient(90deg, #81d4fa, #ffb74d); -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer; transition: transform 0.25s ease; }
+.logo:hover { transform: scale(1.04); }
+nav { display: flex; gap: 5px; }
+nav button { background: transparent; border: 1px solid transparent; color: var(--txt); font-size: 0.82rem; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+nav button:hover { transform: translateY(-1px); background: rgba(255,255,255,0.05); }
+nav button.active { background: rgba(41,182,246,0.15); color: var(--blu); border-color: rgba(41,182,246,0.35); }
+nav button.adm-nav.active { background: rgba(255,152,0,0.18); color: var(--acc); border-color: rgba(255,152,0,0.4); }
+
+.wrap { max-width: 900px; margin: 14px auto; padding: 0 14px; position: relative; z-index: 1; }
+.page { display: none; }
+.page.active { display: block; animation: pageReveal 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+/* Ключевые анимации всплытия и движения */
+@keyframes pageReveal { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes popIn { 0% { opacity: 0; transform: translateY(18px) scale(0.94); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes floatIdle { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
+@keyframes shineSweep { 0% { left: -75%; } 35%, 100% { left: 130%; } }
+
+/* Верхние виджеты статуса с каскадным всплытием */
+.widget-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+.w-box { background: var(--card); border: 1px solid var(--brd); border-radius: 10px; padding: 10px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.3); opacity: 0; animation: popIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
+.w-box:nth-child(1) { animation-delay: 0.05s; }
+.w-box:nth-child(2) { animation-delay: 0.14s; }
+.w-box:nth-child(3) { animation-delay: 0.23s; }
+.w-box:hover { transform: translateY(-3px); border-color: #29b6f6; box-shadow: 0 8px 20px rgba(41,182,246,0.18); }
+.w-val { font-weight: bold; font-size: 0.95rem; color: var(--acc); display: flex; align-items: center; justify-content: center; gap: 5px; }
+.w-lbl { font-size: 0.7rem; color: var(--mut); margin-top: 2px; }
+.pulse { width: 8px; height: 8px; background: var(--grn); border-radius: 50%; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(0,230,118,0.7); } 70% { box-shadow: 0 0 0 8px rgba(0,230,118,0); } 100% { box-shadow: 0 0 0 0 rgba(0,230,118,0); } }
+
+/* Верхние виджеты преимуществ с каскадом и живыми иконками */
+.perks-top { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.perk-card { background: linear-gradient(180deg, #161f26 0%, #11171c 100%); border: 1px solid var(--brd); border-radius: 11px; padding: 11px 12px; display: flex; gap: 10px; align-items: center; opacity: 0; animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, box-shadow 0.25s ease; }
+.perk-card:nth-child(1) { animation-delay: 0.28s; }
+.perk-card:nth-child(2) { animation-delay: 0.38s; }
+.perk-card:nth-child(3) { animation-delay: 0.48s; }
+.perk-card:hover { transform: translateY(-4px) scale(1.015); border-color: #29b6f6; box-shadow: 0 10px 22px rgba(41,182,246,0.2); }
+.perk-ico { font-size: 1.25rem; background: rgba(41,182,246,0.12); padding: 7px; border-radius: 9px; flex-shrink: 0; transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.perk-card:hover .perk-ico { transform: scale(1.18) rotate(-6deg); }
+.perk-title { font-size: 0.85rem; font-weight: 700; color: var(--txt); }
+.perk-desc { font-size: 0.72rem; color: var(--mut); margin-top: 2px; line-height: 1.25; }
+@media (max-width: 650px) { .perks-top { grid-template-columns: 1fr; gap: 6px; } .perk-card { padding: 9px 12px; } }
+/* Промо-баннер с бликом и плавным появлением */
+.promo-banner { background: linear-gradient(135deg, rgba(41,182,246,0.18), rgba(0,230,118,0.1)); border: 1px solid #29b6f6; border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; position: relative; overflow: hidden; box-shadow: 0 0 20px rgba(41,182,246,0.15); opacity: 0; animation: popIn 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 0.55s forwards; }
+.promo-banner::before { content: ''; position: absolute; top: 0; left: -75%; width: 50%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.14), transparent); transform: skewX(-25deg); animation: shineSweep 5.5s infinite ease-in-out; pointer-events: none; }
+.promo-banner::after { content: '❄️'; position: absolute; right: -4px; bottom: -16px; font-size: 4.5rem; opacity: 0.08; pointer-events: none; animation: floatIdle 3.5s infinite ease-in-out; }
+.promo-tag { background: #29b6f6; color: #090c0e; font-size: 0.7rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; text-transform: uppercase; display: inline-block; margin-bottom: 4px; }
+
+/* Поиск и вкладки */
+.search-box { position: relative; margin-bottom: 10px; }
+.search { width: 100%; padding: 12px 38px 12px 14px; background: var(--card); border: 1px solid var(--brd); border-radius: 12px; color: var(--txt); font-size: 0.95rem; transition: all 0.25s ease; }
+.search:focus { outline: none; border-color: #29b6f6; box-shadow: 0 0 15px rgba(41,182,246,0.25); transform: translateY(-1px); }
+.clr-btn { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: #232f36; border: none; color: var(--txt); width: 24px; height: 24px; border-radius: 50%; display: none; cursor: pointer; }
+.suggest { position: absolute; top: 105%; left: 0; right: 0; background: #182026; border: 1px solid #29b6f6; border-radius: 10px; z-index: 25; max-height: 200px; overflow-y: auto; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.6); animation: pageReveal 0.2s ease; }
+.sug-item { padding: 10px 12px; border-bottom: 1px solid var(--brd); display: flex; justify-content: space-between; font-size: 0.85rem; cursor: pointer; transition: background 0.15s; }
+.sug-item:hover { background: rgba(41,182,246,0.12); }
+.tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+.tab { flex: 1; min-width: 75px; padding: 9px 6px; background: var(--card); border: 1px solid var(--brd); color: var(--mut); border-radius: 10px; font-weight: 600; font-size: 0.82rem; cursor: pointer; transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.tab:hover { transform: translateY(-2px); color: var(--txt); }
+.tab:active { transform: scale(0.95); }
+.tab.active { background: linear-gradient(135deg, rgba(41,182,246,0.22), rgba(0,230,118,0.12)); border-color: #29b6f6; color: #81d4fa; box-shadow: 0 4px 12px rgba(41,182,246,0.18); }
+
+/* Карточки товаров и комбо с каскадным появлением */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card { background: var(--card); border: 1px solid var(--brd); border-radius: 12px; padding: 14px; opacity: 0; animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease, box-shadow 0.25s ease; }
+.card:hover { transform: translateY(-5px) scale(1.015); border-color: #29b6f6; box-shadow: 0 12px 24px rgba(0,0,0,0.45), 0 0 14px rgba(41,182,246,0.15); }
+.card.combo-card { border-color: rgba(255,152,0,0.45); background: linear-gradient(180deg, #1a1814 0%, var(--card) 100%); }
+.card.combo-card:hover { border-color: var(--acc); box-shadow: 0 12px 24px rgba(0,0,0,0.45), 0 0 16px rgba(255,152,0,0.2); }
+.cat { font-size: 0.7rem; color: #81d4fa; text-transform: uppercase; }
+.combo-card .cat { color: var(--acc); font-weight: 700; }
+.name { font-size: 1.1rem; font-weight: 700; margin: 4px 0 6px; }
+.desc-txt { font-size: 0.78rem; color: var(--mut); margin-bottom: 8px; line-height: 1.3; }
+.row { display: flex; justify-content: space-between; align-items: center; background: #0d1215; padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; font-size: 0.88rem; }
+.grn { color: var(--grn); font-weight: 700; }
+.blu { color: var(--blu); font-weight: 700; }
+.mut { color: var(--mut); font-style: italic; font-size: 0.8rem; }
+.btns { display: flex; gap: 8px; margin-top: 10px; }
+.btn { flex: 1; padding: 9px; border-radius: 8px; border: none; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease; }
+.btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.15); }
+.btn:active:not(:disabled) { transform: scale(0.93); }
+.b-sell { background: rgba(0,230,118,0.15); color: var(--grn); border: 1px solid rgba(0,230,118,0.3); }
+.b-buy { background: rgba(41,182,246,0.15); color: var(--blu); border: 1px solid rgba(41,182,246,0.3); }
+.b-buy:disabled { opacity: 0.25; cursor: not-allowed; }
+
+/* Отзывы, контакты и админка */
+.sec-title { font-size: 1.15rem; font-weight: 800; color: #81d4fa; margin: 24px 0 12px; display: flex; align-items: center; justify-content: space-between; }
+.rev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
+.rev-card, .info-box { background: var(--card); border: 1px solid var(--brd); border-radius: 12px; padding: 15px; margin-bottom: 12px; transition: transform 0.25s ease, border-color 0.25s ease; }
+.rev-card:hover { transform: translateY(-3px); border-color: rgba(41,182,246,0.4); }
+.rev-head { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.85rem; }
+.add-rev-btn { background: rgba(41,182,246,0.15); color: #81d4fa; border: 1px solid #29b6f6; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: transform 0.2s ease; }
+.add-rev-btn:hover { transform: translateY(-1px); background: rgba(41,182,246,0.25); }
+.add-rev-btn:active { transform: scale(0.95); }
+.inp { width: 100%; padding: 10px 12px; background: #0d1215; border: 1px solid var(--brd); border-radius: 9px; color: var(--txt); margin-bottom: 10px; font-size: 0.9rem; transition: border-color 0.2s ease; }
+.inp:focus { outline: none; border-color: #29b6f6; }
+.contact-row { display: flex; justify-content: space-between; align-items: center; background: #0d1215; padding: 9px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 0.86rem; transition: transform 0.2s ease; }
+.contact-row:hover { transform: translateX(3px); }
+.copy-mini { background: rgba(41,182,246,0.15); color: #81d4fa; border: 1px solid rgba(41,182,246,0.3); padding: 4px 9px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; font-weight: 600; transition: transform 0.15s ease; }
+.copy-mini:active { transform: scale(0.92); }
+
+/* Админ-строки */
+.adm-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; gap: 6px; align-items: center; background: #0d1215; padding: 8px; border-radius: 8px; margin-bottom: 6px; font-size: 0.85rem; }
+.adm-inp { width: 100%; padding: 6px 8px; background: #161f26; border: 1px solid var(--brd); border-radius: 6px; color: var(--txt); font-size: 0.85rem; }
+.del-btn { background: rgba(255,82,82,0.15); color: #ff5252; border: 1px solid rgba(255,82,82,0.3); padding: 6px 9px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+@media (max-width: 600px) { .adm-row { grid-template-columns: 1fr 1fr; } .adm-row > div:first-child { grid-column: 1 / -1; } }
+
+/* Уведомления, корзина и кнопки */
+.toast { position: fixed; top: 85px; left: 50%; transform: translateX(-50%) translateY(-20px) scale(0.9); background: #1e282e; border: 1px solid #29b6f6; color: var(--txt); padding: 10px 18px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; opacity: 0; pointer-events: none; transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); z-index: 50; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+.float-bar { position: fixed; bottom: 12px; left: 12px; right: 12px; max-width: 876px; margin: 0 auto; background: linear-gradient(90deg, #1b242a, #141b20); border: 1px solid #29b6f6; border-radius: 14px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 40; box-shadow: 0 8px 25px rgba(0,0,0,0.8); transform: translateY(130%) scale(0.96); transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.float-bar.visible { transform: translateY(0) scale(1); }
+.open-cart-btn { background: linear-gradient(135deg, #29b6f6, #00e676); color: #090c0e; border: none; padding: 9px 15px; border-radius: 9px; font-weight: 800; font-size: 0.85rem; cursor: pointer; transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease; }
+.open-cart-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,230,118,0.35); }
+.open-cart-btn:active { transform: scale(0.94); }
+.tg-btn { width: 100%; margin-top: 8px; padding: 14px; background: linear-gradient(135deg, #29b6f6, #0288d1); color: #fff; border: none; border-radius: 10px; font-weight: 800; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 15px rgba(41,182,246,0.3); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.tg-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(41,182,246,0.45); }
+.tg-btn:active:not(:disabled) { transform: scale(0.97); }
+.tg-btn:disabled { opacity: 0.6; cursor: wait; }
+.copy { width: 100%; margin-top: 8px; padding: 12px; background: rgba(0,230,118,0.15); color: var(--grn); border: 1px solid rgba(0,230,118,0.35); border-radius: 10px; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: transform 0.2s ease; }
+.copy:active { transform: scale(0.97); }
+.c-item { display: flex; justify-content: space-between; align-items: center; background: #0d1215; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 0.9rem; animation: pageReveal 0.25s ease; }
+.q-btn { background: var(--brd); color: var(--txt); border: none; width: 26px; height: 26px; border-radius: 6px; margin: 0 6px; font-weight: bold; cursor: pointer; transition: transform 0.15s ease; }
+.q-btn:active { transform: scale(0.88); }
+
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 60; display: none; align-items: flex-end; justify-content: center; }
+.modal.open { display: flex; animation: fadeIn 0.2s ease; }
+.modal-box { background: var(--card); border-top: 2px solid #29b6f6; border-radius: 18px 18px 0 0; width: 100%; max-width: 600px; padding: 20px; animation: pageReveal 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+/* Фоновые мягкие снежинки */
+.snowflake { position: fixed; top: -15px; color: #b3e5fc; user-select: none; pointer-events: none; z-index: 0; filter: blur(0.4px); animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(105vh) rotate(360deg); } }
+</style>
+</head>
+<body>
+<div id="toast" class="toast">Добавлено в сделку!</div>
+
+<div class="garland">🔴 🟡 🟢 🔵 🟠 🔴 🟡 🟢 🔵 🟠 🔴 🟡 🟢 🔵 🟠</div>
+
+<header>
+  <div class="logo" onclick="switchPage('price')">❄️ ТД «АНОМАЛИЯ»</div>
+  <nav>
+    <button id="nav-price" class="active" onclick="switchPage('price')">Прайс</button>
+    <button id="nav-order" onclick="switchPage('order')">Оформление</button>
+    <button id="nav-admin" class="adm-nav" onclick="switchPage('admin')">🔐 Админ</button>
+  </nav>
+</header>
+
+<div class="wrap">
+  <!-- СТРАНИЦА 1: ПРАЙС-ЛИСТ -->
+  <div id="page-price" class="page active">
+    <div class="widget-bar">
+      <div class="w-box"><div class="w-val"><span class="pulse"></span> В сети</div><div class="w-lbl">Приём заказов</div></div>
+      <div class="w-box"><div class="w-val">🍻 Бар</div><div class="w-lbl">Безопасная зона</div></div>
+      <div class="w-box"><div class="w-val">+Бонус</div><div class="w-lbl">За крупный опт</div></div>
+    </div>
+
+    <div class="perks-top">
+      <div class="perk-card">
+        <div class="perk-ico">🛡️</div>
+        <div>
+          <div class="perk-title">Сделки в Баре</div>
+          <div class="perk-desc">Все обмены проходят строго в безопасной зоне в Баре.</div>
+        </div>
+      </div>
+      <div class="perk-card">
+        <div class="perk-ico">💎</div>
+        <div>
+          <div class="perk-title">Честный курс</div>
+          <div class="perk-desc">Все цены прозрачны и считаются без скрытых комиссий.</div>
+        </div>
+      </div>
+      <div class="perk-card">
+        <div class="perk-ico">📦</div>
+        <div>
+          <div class="perk-title">Любые объёмы</div>
+          <div class="perk-desc">Скупаем от 1 банки солянки до целых ящиков медикаментов.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="promo-banner">
+      <div>
+        <span class="promo-tag">🔥 Горячая скупка</span>
+        <div style="font-weight:800; font-size:1rem;">Стимуляторы и Алкобык</div>
+        <div style="font-size:0.8rem; color:var(--mut);">Принимаем любые объёмы без задержек</div>
+      </div>
+      <button class="open-cart-btn" onclick="pickSug('Алкобык')">Найти</button>
+    </div>
+
+    <div class="search-box">
+      <input type="text" id="srch" class="search" placeholder="🔍 Быстрый поиск (Солянка, Морфин, Набор...)">
+      <button id="clrBtn" class="clr-btn" onclick="clearSearch()">✕</button>
+      <div id="suggest" class="suggest"></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" id="tab-all" onclick="fCat('all', this)">Все</button>
+      <button class="tab" onclick="fCat('combo', this)">🎁 Комбо</button>
+      <button class="tab" onclick="fCat('food', this)">🍲 Еда</button>
+      <button class="tab" onclick="fCat('med', this)">💉 Медицина</button>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="sec-title">
+      <span>💬 Отзывы сталкеров</span>
+      <button class="add-rev-btn" onclick="document.getElementById('revModal').classList.add('open')">✍️ Оставить отзыв</button>
+    </div>
+    <div class="rev-grid" id="revGrid">
+      <div class="rev-card"><div class="rev-head"><b>Коршун_99</b><span style="color:var(--acc);">★★★★★</span></div><p style="font-size:0.85rem;color:#cfd8dc;">Сдал 15 банок солянки и пару морфинов, всё чётко и без кидалова.</p></div>
+      <div class="rev-card"><div class="rev-head"><b>Veles_Stalker</b><span style="color:var(--acc);">★★★★★</span></div><p style="font-size:0.85rem;color:#cfd8dc;">Удобный калькулятор, сразу прикинул сумму, встретились в Баре за 3 минуты.</p></div>
+    </div>
+  </div>
+  <!-- СТРАНИЦА 2: ОФОРМЛЕНИЕ СДЕЛКИ И КОНТАКТЫ -->
+  <div id="page-order" class="page">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <h2 style="font-size:1.25rem; color:#81d4fa;">🎄 Оформление сделки</h2>
+      <button class="add-rev-btn" onclick="switchPage('price')">← Вернуться в прайс</button>
+    </div>
+
+    <div class="info-box">
+      <div style="font-weight:700; margin-bottom:10px; color:var(--txt);">🛒 Ваш список товаров:</div>
+      <div id="orderList"></div>
+      <div style="border-top:1px solid var(--brd); margin-top:10px; padding-top:10px;">
+        <div class="row"><span>Вы получите от нас (сдаёте):</span><span class="grn" id="oOut">0 ₽</span></div>
+        <div class="row"><span>К оплате нам (покупаете):</span><span class="blu" id="oIn">0 ₽</span></div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <div style="font-weight:700; margin-bottom:6px; color:#81d4fa;">📡 Оформить заявку</div>
+      <div style="font-size:0.8rem; color:var(--mut); margin-bottom:10px;">Все безопасные сделки проводятся строго в <b style="color:var(--acc);">Баре</b>.</div>
+      <input type="text" id="pNick" class="inp" placeholder="Ваш точный ник в игре *">
+      <input type="text" id="pComm" class="inp" placeholder="Ваш Telegram/Discord или комментарий (необязательно)">
+      <button id="sendBtn" class="tg-btn" onclick="sendToTg()">🚀 Отправить заявку торговцу в Telegram</button>
+      <button class="copy" onclick="copyTxt()">📋 Скопировать заказ для игрового чата</button>
+    </div>
+
+    <div class="sec-title"><span>📞 Контакты для связи</span></div>
+    <div class="info-box">
+      <div class="contact-row">
+        <span>🎮 Ник в игре: <b style="color:var(--acc);">Krut_real_new</b></span>
+        <button class="copy-mini" onclick="copyText('Krut_real_new')">Копировать</button>
+      </div>
+      <div class="contact-row">
+        <span>💬 Discord: <b style="color:var(--grn);">krutayabebra.</b></span>
+        <button class="copy-mini" onclick="copyText('krutayabebra.')">Копировать</button>
+      </div>
+      <div class="contact-row" style="margin-bottom:0;">
+        <span>🍻 Место встречи: <b style="color:#81d4fa;">Бар (безопасная зона)</b></span>
+        <span style="font-size:0.75rem; color:var(--mut);">Онлайн</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- СТРАНИЦА 3: АДМИН-ПАНЕЛЬ -->
+  <div id="page-admin" class="page">
+    <div id="admin-login" class="info-box" style="max-width:420px; margin:30px auto; text-align:center;">
+      <div style="font-size:2rem; margin-bottom:8px;">🔐</div>
+      <h2 style="color:var(--acc); margin-bottom:6px;">Вход для администратора</h2>
+      <p style="font-size:0.82rem; color:var(--mut); margin-bottom:14px;">Доступ только для персонала ТД «Аномалия»</p>
+      <input type="password" id="admPass" class="inp" placeholder="Введите пин-код" onkeydown="if(event.key==='Enter') loginAdmin()">
+      <button class="open-cart-btn" style="width:100%; padding:12px;" onclick="loginAdmin()">Войти в панель</button>
+    </div>
+
+    <div id="admin-panel" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+        <h2 style="font-size:1.25rem; color:var(--acc);">⚙️ Управление ценами и Комбо</h2>
+        <div style="display:flex; gap:6px;">
+          <button class="add-rev-btn" onclick="resetDefaults()">↺ Сброс базы</button>
+          <button class="add-rev-btn" onclick="logoutAdmin()">Выйти</button>
+        </div>
+      </div>
+
+      <!-- Добавление нового товара или комбо -->
+      <div class="info-box">
+        <div style="font-weight:700; color:var(--grn); margin-bottom:10px;">➕ Добавить новый товар или Комбо-набор</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <input type="text" id="newName" class="inp" style="margin:0;" placeholder="Название (напр. Набор Штурмовика)">
+          <select id="newCat" class="inp" style="margin:0;">
+            <option value="combo">🎁 Комбо-набор</option>
+            <option value="food">🍲 Еда и напитки</option>
+            <option value="med">💉 Медицина</option>
+          </select>
+          <input type="number" id="newBuy" class="inp" style="margin:0;" placeholder="Цена скупки (₽) или 0">
+          <input type="number" id="newSell" class="inp" style="margin:0;" placeholder="Цена продажи (₽) или 0">
+        </div>
+        <input type="text" id="newDesc" class="inp" style="margin-top:8px;" placeholder="Состав / описание (для Комбо-наборов, например: 5 Солянок + 2 Морфина)">
+        <button class="open-cart-btn" style="width:100%; padding:11px;" onclick="addNewItem()">Добавить в каталог</button>
+      </div>
+
+      <!-- Редактирование существующих позиций -->
+      <div class="info-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span style="font-weight:700; color:#81d4fa;">📝 Редактирование прайса (Скупка / Продажа)</span>
+          <button class="copy-mini" onclick="exportCode()">📋 Код базы</button>
+        </div>
+        <div style="font-size:0.75rem; color:var(--mut); margin-bottom:10px;">Изменяйте числа напрямую — цены обновляются сразу. Если товар не продаётся, поставьте <b>0</b>.</div>
+        <div id="adminList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Нижняя плавающая панель -->
+<div class="float-bar" id="floatBar">
+  <div onclick="switchPage('order')" style="cursor:pointer;">
+    <div style="font-size:0.75rem; color:var(--mut);">В сделке: <b id="fCount" style="color:var(--txt);">0 шт.</b></div>
+    <div style="font-size:0.9rem;">Сдаёте: <b class="grn" id="fOut">0 ₽</b> | Купите: <b class="blu" id="fIn">0 ₽</b></div>
+  </div>
+  <button class="open-cart-btn" onclick="switchPage('order')">Оформить →</button>
+</div>
+
+<!-- Модалка отзыва -->
+<div class="modal" id="revModal" onclick="if(event.target===this) this.classList.remove('open')">
+  <div class="modal-box">
+    <h3 style="color:#81d4fa; margin-bottom:12px;">Оставить отзыв о сделке</h3>
+    <input type="text" id="rName" class="inp" placeholder="Ваш ник в игре">
+    <textarea id="rText" class="inp" rows="3" placeholder="Как прошла сделка?"></textarea>
+    <button class="tg-btn" onclick="addRev()">Опубликовать отзыв</button>
+  </div>
+</div>
+<script>
+const TG_TOKEN = "9031304491:AAF8QZUxxIeHZHKwo423xwS2KyxYxZ-PgIw";
+const TG_CHAT_ID = "5999258225";
+const ADMIN_PASS = "142432";
+
+const defaultItems = [
+  { id: 101, n: "Набор «Новогодний рейд»", c: "combo", d: "5 Солянок + 2 Морфина + 1 Эпинефрин", b: 22000, s: 28000 },
+  { id: 102, n: "Набор «Сталкер-новичок»", c: "combo", d: "3 Чесночных супа + 2 Биозаплатки + 2 Батарейки", b: 26000, s: 33000 },
+  { id: 1, n: "Солянка", c: "food", d: "", b: 3000, s: null },
+  { id: 2, n: "Чесночный суп", c: "food", d: "", b: 3500, s: null },
+  { id: 3, n: "Гороховый суп", c: "food", d: "", b: 5750, s: 7500 },
+  { id: 4, n: "Уха из сома", c: "food", d: "", b: 4750, s: null },
+  { id: 5, n: "Заливное", c: "food", d: "", b: 3000, s: null },
+  { id: 6, n: "Гейзер", c: "food", d: "", b: 15000, s: null },
+  { id: 7, n: "Незабываемый", c: "food", d: "", b: 8750, s: 12500 },
+  { id: 8, n: "Алкобык", c: "food", d: "", b: 14750, s: 19000 },
+  { id: 9, n: "Нейротоник", c: "med", d: "", b: 2250, s: null },
+  { id: 10, n: "Батарейка", c: "med", d: "", b: 2250, s: null },
+  { id: 11, n: "Топот", c: "med", d: "", b: 4500, s: null },
+  { id: 12, n: "Биозаплатка", c: "med", d: "", b: 6750, s: 9100 },
+  { id: 13, n: "Убийца боли", c: "med", d: "", b: 5750, s: null },
+  { id: 14, n: "Шизоерш", c: "med", d: "", b: 7750, s: null },
+  { id: 15, n: "Мазь", c: "med", d: "", b: 11750, s: null },
+  { id: 16, n: "Стимулятор", c: "med", d: "", b: 52500, s: null },
+  { id: 17, n: "Панацея", c: "med", d: "", b: 2500, s: null },
+  { id: 18, n: "Морфин", c: "med", d: "", b: 2250, s: 3000 },
+  { id: 19, n: "Аксцинтрин", c: "med", d: "", b: 500, s: null },
+  { id: 20, n: "Удар", c: "med", d: "", b: 3000, s: null },
+  { id: 21, n: "Анаболик", c: "med", d: "", b: 4500, s: null },
+  { id: 22, n: "Эпинефрин", c: "med", d: "", b: 4000, s: 5000 },
+  { id: 23, n: "M 18", c: "med", d: "", b: 16000, s: null }
+];
+
+let items = JSON.parse(localStorage.getItem('anomalia_items')) || JSON.parse(JSON.stringify(defaultItems));
+let curCat = 'all', cart = [], isAdmin = false;
+
+function saveItems() {
+  localStorage.setItem('anomalia_items', JSON.stringify(items));
+  render();
+  if (isAdmin) renderAdmin();
+}
+
+function switchPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.getElementById('nav-' + page).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  updateCart();
+  if (page === 'admin' && isAdmin) renderAdmin();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerText = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function copyText(val) {
+  navigator.clipboard.writeText(val);
+  showToast('📋 Скопировано: ' + val);
+}
+
+/* АДМИН-ФУНКЦИИ */
+function loginAdmin() {
+  const pass = document.getElementById('admPass').value;
+  if (pass === ADMIN_PASS) {
+    isAdmin = true;
+    document.getElementById('admPass').value = '';
+    document.getElementById('admin-login').style.display = 'none';
+    document.getElementById('admin-panel').style.display = 'block';
+    renderAdmin();
+    showToast('🔓 Добро пожаловать в админ-панель!');
+  } else {
+    showToast('❌ Неверный пин-код!');
+  }
+}
+
+function logoutAdmin() {
+  isAdmin = false;
+  document.getElementById('admin-login').style.display = 'block';
+  document.getElementById('admin-panel').style.display = 'none';
+}
+
+function renderAdmin() {
+  const al = document.getElementById('adminList');
+  al.innerHTML = '';
+  items.forEach((it, idx) => {
+    const badge = it.c === 'combo' ? '🎁' : (it.c === 'food' ? '🍲' : '💉');
+    al.innerHTML += `<div class="adm-row">
+      <div><b>${badge} ${it.n}</b>${it.d ? `<div style="font-size:0.72rem;color:var(--mut);">${it.d}</div>` : ''}</div>
+      <div><span style="font-size:0.7rem;color:var(--grn);">Скупка ₽</span><input type="number" class="adm-inp" value="${it.b || 0}" onchange="updPrice(${idx}, 'b', this.value)"></div>
+      <div><span style="font-size:0.7rem;color:var(--blu);">Продажа ₽</span><input type="number" class="adm-inp" value="${it.s || 0}" onchange="updPrice(${idx}, 's', this.value)"></div>
+      <button class="del-btn" title="Удалить" onclick="delItem(${idx})">✕</button>
+    </div>`;
+  });
+}
+
+function updPrice(idx, field, val) {
+  const num = parseInt(val, 10);
+  items[idx][field] = (num && num > 0) ? num : null;
+  saveItems();
+  showToast('✅ Цена обновлена');
+}
+
+function addNewItem() {
+  const n = document.getElementById('newName').value.trim();
+  const c = document.getElementById('newCat').value;
+  const b = parseInt(document.getElementById('newBuy').value, 10) || null;
+  const s = parseInt(document.getElementById('newSell').value, 10) || null;
+  const d = document.getElementById('newDesc').value.trim();
+  if (!n) return showToast('⚠️ Введите название!');
+  if (!b && !s) return showToast('⚠️ Укажите хотя бы одну цену!');
+  items.unshift({ id: Date.now(), n, c, d, b, s });
+  document.getElementById('newName').value = '';
+  document.getElementById('newBuy').value = '';
+  document.getElementById('newSell').value = '';
+  document.getElementById('newDesc').value = '';
+  saveItems();
+  showToast('✅ Добавлено в каталог!');
+}
+
+function delItem(idx) {
+  if (!confirm(`Удалить «${items[idx].n}» из каталога?`)) return;
+  items.splice(idx, 1);
+  saveItems();
+  showToast('🗑️ Позиция удалена');
+}
+
+function resetDefaults() {
+  if (!confirm('Вернуть стандартные цены и наборы по умолчанию?')) return;
+  items = JSON.parse(JSON.stringify(defaultItems));
+  saveItems();
+  showToast('↺ База сброшена к исходной');
+}
+
+function exportCode() {
+  const code = "const defaultItems = " + JSON.stringify(items, null, 2) + ";";
+  navigator.clipboard.writeText(code);
+  showToast('📋 Код обновлённой базы скопирован!');
+}
+function render() {
+  const g = document.getElementById('grid');
+  const q = document.getElementById('srch').value.toLowerCase();
+  document.getElementById('tab-all').innerText = `Все (${items.length})`;
+  g.innerHTML = '';
+  const list = items.filter(i => (curCat === 'all' || i.c === curCat) && (i.n.toLowerCase().includes(q) || (i.d && i.d.toLowerCase().includes(q))));
+  if (!list.length) g.innerHTML = '<p class="mut" style="grid-column:1/-1;text-align:center;padding:20px;">Ничего не найдено</p>';
+  list.forEach((i, idx) => {
+    const isCombo = i.c === 'combo';
+    const catLabel = isCombo ? '🎁 Комбо-набор' : (i.c === 'food' ? '🍲 Еда и напитки' : '💉 Медицина и стимуляторы');
+    const bTxt = i.b ? `<span class="grn">${i.b.toLocaleString()} ₽</span>` : `<span class="mut">Не скупаем</span>`;
+    const sTxt = i.s ? `<span class="blu">${i.s.toLocaleString()} ₽</span>` : `<span class="mut">По запросу</span>`;
+    const delay = Math.min(idx * 0.04, 0.5);
+    g.innerHTML += `<div class="card ${isCombo ? 'combo-card' : ''}" style="animation-delay:${delay}s">
+      <div class="cat">${catLabel}</div>
+      <div class="name">${i.n}</div>
+      ${i.d ? `<div class="desc-txt">${i.d}</div>` : ''}
+      <div class="row"><span>Скупим у вас:</span>${bTxt}</div>
+      <div class="row"><span>Продадим вам:</span>${sTxt}</div>
+      <div class="btns">
+        <button class="btn b-sell" ${!i.b?'disabled':''} onclick="add(${i.id},'s')">+ Сдать</button>
+        <button class="btn b-buy" ${!i.s?'disabled':''} onclick="add(${i.id},'b')">+ Купить</button>
+      </div>
+    </div>`;
+  });
+}
+
+const srch = document.getElementById('srch'), sug = document.getElementById('suggest');
+srch.oninput = () => {
+  const v = srch.value.trim().toLowerCase();
+  document.getElementById('clrBtn').style.display = v ? 'block' : 'none';
+  render();
+  if (!v) { sug.style.display = 'none'; return; }
+  const m = items.filter(i => i.n.toLowerCase().includes(v)).slice(0, 5);
+  if (m.length) {
+    sug.innerHTML = m.map(i => `<div class="sug-item" onclick="pickSug('${i.n}')"><span>${i.n}</span><span class="grn">${i.b ? 'Скупка: '+i.b+' ₽' : 'Продажа: '+i.s+' ₽'}</span></div>`).join('');
+    sug.style.display = 'block';
+  } else sug.style.display = 'none';
+};
+
+function pickSug(name) { srch.value = name; document.getElementById('clrBtn').style.display = 'block'; sug.style.display = 'none'; render(); }
+function clearSearch() { srch.value = ''; sug.style.display = 'none'; document.getElementById('clrBtn').style.display = 'none'; render(); }
+
+function fCat(c, el) {
+  curCat = c;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function add(id, t) {
+  const it = items.find(x => x.id === id);
+  const ex = cart.find(x => x.id === id && x.t === t);
+  if (ex) ex.q++; else cart.push({ id, n: it.n, t, p: t==='s'?it.b:it.s, q: 1 });
+  showToast(`+1 ${it.n} (${t==='s'?'сдача':'покупка'})`);
+  updateCart();
+}
+
+function chQ(idx, d) {
+  cart[idx].q += d;
+  if (cart[idx].q <= 0) cart.splice(idx, 1);
+  updateCart();
+}
+
+function updateCart() {
+  const ol = document.getElementById('orderList');
+  let out = 0, inn = 0, cnt = 0;
+  ol.innerHTML = cart.length ? '' : '<p class="mut" style="padding:10px 0;">Корзина пока пуста. Выберите товары на вкладке «Прайс».</p>';
+  cart.forEach((c, idx) => {
+    cnt += c.q;
+    if (c.t === 's') out += c.p * c.q; else inn += c.p * c.q;
+    const tag = c.t === 's' ? '<span class="grn">Сдаёте</span>' : '<span class="blu">Покупаете</span>';
+    ol.innerHTML += `<div class="c-item"><div><b>${c.n}</b> (${tag}) — ${(c.p*c.q).toLocaleString()} ₽</div><div><button class="q-btn" onclick="chQ(${idx},-1)">-</button>${c.q}<button class="q-btn" onclick="chQ(${idx},1)">+</button></div></div>`;
+  });
+  document.getElementById('oOut').innerText = out.toLocaleString() + ' ₽';
+  document.getElementById('oIn').innerText = inn.toLocaleString() + ' ₽';
+  document.getElementById('fOut').innerText = out.toLocaleString() + ' ₽';
+  document.getElementById('fIn').innerText = inn.toLocaleString() + ' ₽';
+  document.getElementById('fCount').innerText = cnt + ' шт.';
+  const isPricePage = document.getElementById('page-price').classList.contains('active');
+  document.getElementById('floatBar').classList.toggle('visible', cnt > 0 && isPricePage);
+}
+
+function buildOrderText() {
+  const nick = document.getElementById('pNick').value.trim();
+  const comm = document.getElementById('pComm').value.trim();
+  let txt = "❄️ НОВАЯ ЗАЯВКА В ТД «АНОМАЛИЯ»\n";
+  txt += `👤 Игрок: ${nick}\n`;
+  txt += `📍 Место встречи: Бар (безопасная зона)\n`;
+  if (comm) txt += `💬 Связь / Коммент: ${comm}\n`;
+  txt += "\n📦 Состав сделки:\n";
+  cart.forEach(c => txt += `${c.t==='s'?'🟢 [СДАЁТ]':'🔵 [КУПИТ]'} ${c.n} x${c.q} = ${(c.p*c.q).toLocaleString()} ₽\n`);
+  txt += `\n💰 Выплатить игроку: ${document.getElementById('oOut').innerText}\n💳 Получить с игрока: ${document.getElementById('oIn').innerText}`;
+  return txt;
+}
+
+async function sendToTg() {
+  if (!cart.length) return showToast('⚠️ Сначала добавьте товары в корзину!');
+  const nick = document.getElementById('pNick').value.trim();
+  if (!nick) return showToast('⚠️ Укажите ваш ник в игре!');
+
+  const btn = document.getElementById('sendBtn');
+  btn.disabled = true;
+  btn.innerText = '⏳ Отправка заявки...';
+
+  const orderText = buildOrderText();
+  const apiBase = "https://" + "api.telegram.org/bot" + TG_TOKEN + "/sendMessage";
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 3000);
+
+  try {
+    const res = await fetch(apiBase, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({ chat_id: TG_CHAT_ID, text: orderText })
+    });
+    clearTimeout(timeoutId);
+    const data = await res.json();
+    if (data && data.ok) {
+      showToast('✅ Заявка отправлена! Ждём вас в Баре.');
+      cart = [];
+      document.getElementById('pComm').value = '';
+      updateCart();
+      return;
+    }
+  } catch (e) {
+    clearTimeout(timeoutId);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = '🚀 Отправить заявку торговцу в Telegram';
+  }
+
+  showToast('📲 Открываем Telegram для отправки...');
+  const tgUrl = "https://" + "t.me/share/url?url=" + encodeURIComponent("❄️ ТД «Аномалия»") + "&text=" + encodeURIComponent(orderText);
+  window.open(tgUrl, '_blank');
+}
+
+function copyTxt() {
+  if (!cart.length) return showToast('⚠️ Корзина пуста!');
+  const nick = document.getElementById('pNick').value.trim() || 'Не указан';
+  document.getElementById('pNick').value = nick;
+  navigator.clipboard.writeText(buildOrderText());
+  showToast('📋 Заявка скопирована в буфер!');
+}
+
+function addRev() {
+  const n = document.getElementById('rName').value.trim();
+  const t = document.getElementById('rText').value.trim();
+  if (!n || !t) return alert('Заполни ник и текст отзыва!');
+  document.getElementById('revGrid').insertAdjacentHTML('afterbegin', `<div class="rev-card" style="animation:fadeIn 0.3s"><div class="rev-head"><b>${n}</b><span style="color:var(--acc);">★★★★★</span></div><p style="font-size:0.85rem;color:#cfd8dc;">${t}</p></div>`);
+  document.getElementById('rName').value = '';
+  document.getElementById('rText').value = '';
+  document.getElementById('revModal').classList.remove('open');
+  showToast('✅ Спасибо за отзыв!');
+}
+
+/* Фоновый мягкий снегопад */
+function createSnowflake() {
+  const flake = document.createElement('div');
+  flake.className = 'snowflake';
+  flake.innerText = Math.random() > 0.5 ? '❄' : '❅';
+  flake.style.left = Math.random() * 100 + 'vw';
+  flake.style.fontSize = (Math.random() * 7 + 8) + 'px';
+  flake.style.opacity = Math.random() * 0.22 + 0.12;
+  const duration = Math.random() * 5 + 8;
+  flake.style.animationDuration = duration + 's';
+  document.body.appendChild(flake);
+  setTimeout(() => flake.remove(), duration * 1000);
+}
+setInterval(createSnowflake, 700);
+
+render();
+</script>
+</body>
+</html>
+
